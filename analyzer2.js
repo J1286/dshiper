@@ -568,8 +568,16 @@ function detectAddressCandidatesV2(lines, shipToSection) {
 
     // US city/state/ZIP
     const zipMatch = line.match(
-      /(\d{5}(?:-\d{4})?)(?=\s*(?:united states(?: of america)?|usa|u\.s\.a\.)?$)/i
+      /(\d{5}(?:-?\d{4})?)(?=\s*(?:united states(?: of america)?|usa|u\.s\.a\.)?$)/i
     );
+
+    // Normalize compact ZIP+4, e.g. 451403687 → 45140-3687
+    if (zipMatch) {
+      zipMatch[1] = zipMatch[1].replace(
+        /^(\d{5})-?(\d{4})$/,
+        "$1-$2"
+      );
+    }
 
     if (zipMatch) {
       const beforeZip = line.slice(0, zipMatch.index).trim();
