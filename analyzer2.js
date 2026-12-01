@@ -398,7 +398,7 @@ function detectAddressCandidatesV2(lines, shipToSection) {
 
     // Country
     const countryMatch = line.match(
-      /(united states of america|united states|u\.s\.a\.|usa|canada)\b/i
+      /^(united states of america|united states|u\.s\.a\.|usa|canada)$/i
     );
 
     if (countryMatch) {
