@@ -800,8 +800,15 @@ if (fullStateMatch) {
       );
 
       const separateZipMatch = nextLine.match(
-        /^(\d{5}(?:-\d{4})?)$/
+        /^(\d{5}(?:-?\d{4})?)$/
       );
+
+      if (separateZipMatch) {
+        separateZipMatch[1] = separateZipMatch[1].replace(
+          /^(\d{5})-?(\d{4})$/,
+          "$1-$2"
+        );
+      }
 
       if (separateLocalityMatch && separateZipMatch) {
         const city = separateLocalityMatch[1].trim();
