@@ -339,6 +339,11 @@ function isLikelySKU(str) {
     return false;
   }
 
+  // Phone-number fragments, e.g. 839-2522
+  if (/^\d{3,4}-\d{4}$/.test(value)) {
+    return false;
+  }
+
   // Vehicle/application year range, e.g. 2013-18
   if (/^\d{4}-\d{2}$/.test(value)) {
     return false;
