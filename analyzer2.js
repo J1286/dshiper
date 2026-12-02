@@ -398,7 +398,7 @@ function detectAddressCandidatesV2(lines, shipToSection) {
 
     // Country
     const countryMatch = line.match(
-      /^(united states of america|united states|u\.s\.a\.|usa|canada)$/i
+      /(?:^|\s)(united states of america|united states|u\.s\.a\.|usa|canada)$/i
     );
 
     if (countryMatch) {
@@ -706,7 +706,7 @@ if (fullStateMatch) {
     // Try to separate the street from a city that has been
     // placed on the same line after the street/unit.
     const inlineStreetCityMatch = streetAndCity.match(
-      /^(.+?\b(?:street|st|avenue|ave|road|rd|drive|dr|lane|ln|boulevard|blvd|court|ct|way|parkway|pkwy|highway|hwy|circle|cir|place|pl|terrace|ter|trail|trl|loop)\b(?:\s+(?:apt|apartment|unit|suite|ste|#)\s*#?\s*[A-Z0-9-]+)?)\s+(.+)$/i
+      /^(.+?\b(?:street|st|avenue|ave|road|rd|drive|dr|lane|ln|boulevard|blvd|court|ct|way|parkway|pkwy|highway|hwy|circle|cir|place|pl|terrace|ter|trail|trl|loop)\b(?:\s+(?:apt|apr|apartment|unit|suite|ste|#)\s*#?\s*[A-Z0-9-]+)?)\s+(.+)$/i
     );
 
     if (inlineStreetCityMatch) {
