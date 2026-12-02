@@ -103,9 +103,13 @@ for (let i = 0; i < lines.length; i++) {
   ) {
     const nextLine = lines[i + 1] || "";
 
-    if (/^[A-Z0-9][A-Z0-9-]{3,}$/i.test(nextLine)) {
+    const nextLineMatch = nextLine.match(
+      /^\s*([A-Z0-9][A-Z0-9-]{3,})(?:\s+\d{1,2}[/-]\d{1,2}[/-]\d{2,4})?\s*$/i
+    );
+
+    if (nextLineMatch) {
       result.poCandidates.push({
-        value: nextLine.toUpperCase(),
+        value: nextLineMatch[1].toUpperCase(),
         line: i + 1,
         raw: nextLine,
         score: 1
