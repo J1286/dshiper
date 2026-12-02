@@ -687,47 +687,66 @@ if (fullStateMatch) {
   ];
 
   if (commaFullStateMatch) {
+  // Split recipient from the street first.
+  const streetStart = beforeZip.search(/\d{1,6}\s+/);
+
+  let parsedCity = city;
+  let parsedStreet = "";
+  let parsedRecipient = "";
+
+  if (streetStart >= 0) {
+    parsedRecipient = beforeZip
+      .slice(0, streetStart)
+      .trim();
+
+    const streetAndCity = beforeZip
+      .slice(streetStart)
+      .trim();
+
+    // Try to separate the street from a city that has been
+    // placed on the same line after the street/unit.
+    const inlineStreetCityMatch = streetAndCity.match(
+      /^(.+?\b(?:street|st|avenue|ave|road|rd|drive|dr|lane|ln|boulevard|blvd|court|ct|way|parkway|pkwy|highway|hwy|circle|cir|place|pl|terrace|ter|trail|trl|loop)\b(?:\s+(?:apt|apartment|unit|suite|ste|#)\s*#?\s*[A-Z0-9-]+)?)\s+(.+)$/i
+    );
+
+    if (inlineStreetCityMatch) {
+      parsedStreet = inlineStreetCityMatch[1].trim();
+      parsedCity = inlineStreetCityMatch[2].trim();
+    } else {
+      // Preserve the existing behavior if we can't identify
+      // where the street ends.
+      parsedStreet = streetAndCity;
+    }
+  }
+
+  candidates.push({
+    type: "cityStateZip",
+    value: `${parsedCity} ${state} ${zipMatch[1]}`,
+    city: parsedCity,
+    state,
+    zip: zipMatch[1],
+    line: i,
+    score: 0.95
+  });
+
+  if (parsedRecipient) {
     candidates.push({
-      type: "cityStateZip",
-      value: `${city} ${state} ${zipMatch[1]}`,
-      city,
-      state,
-      zip: zipMatch[1],
+      type: "recipient",
+      value: parsedRecipient,
+      line: i,
+      score: 0.9
+    });
+  }
+
+  if (parsedStreet) {
+    candidates.push({
+      type: "street",
+      value: parsedStreet,
       line: i,
       score: 0.95
     });
-
-    // Split recipient from street.
-    const streetStart = beforeZip.search(/\d{1,6}\s+/);
-
-    if (streetStart >= 0) {
-      const recipient = beforeZip
-        .slice(0, streetStart)
-        .trim();
-
-      const street = beforeZip
-        .slice(streetStart)
-        .trim();
-
-      if (recipient) {
-        candidates.push({
-          type: "recipient",
-          value: recipient,
-          line: i,
-          score: 0.9
-        });
-      }
-
-      if (street) {
-        candidates.push({
-          type: "street",
-          value: street,
-          line: i,
-          score: 0.95
-        });
-      }
-    }
-  } else {
+  }
+} else {
     const commaCityMatch = city.match(
       /^(.+)\s+([A-Z][a-z.'-]*)$/
     );
