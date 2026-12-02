@@ -901,9 +901,13 @@ const country = candidates.find(c => c.type === "country");
     // 1. Identify recipient
     // --------------------------------
 
-  const recipientCandidate = candidates.find(
-    c => c.type === "recipient"
-  );
+  const recipientCandidate = street
+  ? candidates
+      .filter(
+        c => c.type === "recipient" && c.line < street.line
+      )
+      .sort((a, b) => b.line - a.line)[0]
+  : candidates.find(c => c.type === "recipient");
 
   if (recipientCandidate) {
     address.name = recipientCandidate.value;
