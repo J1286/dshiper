@@ -117,6 +117,7 @@ if (useAnalyzerV2) {
 
   if (po) {
     row["Cust. PO No."] = po;
+    row["Tr.Orig.No."] = po;
   }
 
   debugLog("ANALYZER V2 PO OVERRIDE:", po);
