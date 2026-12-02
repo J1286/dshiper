@@ -99,7 +99,7 @@ for (let i = 0; i < lines.length; i++) {
 
   // PO number on the following line
   if (
-    /^\s*(?:purchase\s+order|po(?:\s*(?:number|no\.?|#))?)\s*:?\s*$/i.test(line)
+    /^\s*(?:purchase\s+order|po(?:\s*(?:number|no\.?|#))?)(?:\s+date)?\s*:?\s*$/i.test(line)
   ) {
     const nextLine = lines[i + 1] || "";
 
