@@ -309,6 +309,7 @@ function extractItemsGeneric(text) {
           score: scoreSKUWithContext(m, lines[i - 1], lines[i + 1])
         }))
         .filter((m) => !isUPC(m.raw))
+        .filter((m) => !/^\d{3,4}-\d{4}$/.test(m.raw))
         .filter((m) => !/^\d{5}(-\d{4})?$/.test(m.raw));
 
       if (scored.length) {
