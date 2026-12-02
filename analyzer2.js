@@ -574,7 +574,7 @@ function detectAddressCandidatesV2(lines, shipToSection) {
       );
 
       const normalCityMatch = beforeZip.match(
-        /([A-Z][a-z]+(?:[ .'-]+[A-Z][a-z]+)*)\s+([A-Z]{2})$/
+        /([A-Z][a-z]+(?:[ .'-]+[A-Z][a-z]+)*),?\s+([A-Z]{2})$/
       );
 
       const cityMatch = compactCityMatch || normalCityMatch;
