@@ -719,6 +719,11 @@ if (fullStateMatch) {
     }
   }
 
+  // Remove the full state name if it was included in the city.
+  parsedCity = parsedCity
+    .replace(new RegExp(`,?\\s*${escapeRegexV2(stateName)}$`, "i"), "")
+    .trim();
+
   candidates.push({
     type: "cityStateZip",
     value: `${parsedCity} ${state} ${zipMatch[1]}`,
