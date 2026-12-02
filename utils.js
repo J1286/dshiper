@@ -58,6 +58,7 @@ const SKU_RULES = [
       "2LBLHP-",
       "2LHES-",
       "4LH-",
+      "2LBCLHP-",
       "4LHE-",
       "2LCLHP-"
     ],
