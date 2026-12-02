@@ -83,8 +83,11 @@ for (let i = 0; i < lines.length; i++) {
   );
 
   if (inlineMatch) {
+  const poValue = inlineMatch[1].toUpperCase();
+
+  if (poValue !== "DATE") {
     result.poCandidates.push({
-      value: inlineMatch[1].toUpperCase(),
+      value: poValue,
       line: i,
       raw: line,
       score: 1
@@ -92,6 +95,7 @@ for (let i = 0; i < lines.length; i++) {
 
     continue;
   }
+}
 
   // PO number on the following line
   if (
@@ -864,7 +868,7 @@ function buildStructuredAddressV2(result) {
   function isNoise(line) {
     return (
       !line ||
-      /^(customer information|ship to|shipping address|thanks[,!]?|best regards[,!]?)$/i.test(line) ||
+      /^(customer information|ship to|shipping address|address|thanks[,!]?|best regards[,!]?)$/i.test(line) ||
       /^(?:po\s*(?:#|number|no\.?)?|purchase order)\s*[:#]/i.test(line) ||
       /^(?:t|tel|telephone|phone)\s*:/i.test(line) ||
       /@/.test(line) ||
@@ -876,12 +880,27 @@ function buildStructuredAddressV2(result) {
     .map(line => String(line || "").trim())
     .filter(Boolean);
 
-  const street = candidates.find(c => c.type === "street");
-  const locality = candidates.find(
-    c => c.type === "cityProvincePostal" ||
-         c.type === "cityStateZip"
-  );
-  const country = candidates.find(c => c.type === "country");
+  const localityCandidates = candidates.filter(
+  c =>
+    c.type === "cityProvincePostal" ||
+    c.type === "cityStateZip"
+);
+
+const locality = localityCandidates.length
+  ? localityCandidates[localityCandidates.length - 1]
+  : null;
+
+const streetCandidates = candidates.filter(
+  c => c.type === "street"
+);
+
+const street = locality
+  ? streetCandidates
+      .filter(c => c.line <= locality.line)
+      .sort((a, b) => b.line - a.line)[0]
+  : streetCandidates[0];
+
+const country = candidates.find(c => c.type === "country");
 
   const address = {
     name: "",
