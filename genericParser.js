@@ -317,10 +317,18 @@ function extractItemsGeneric(text) {
 
         const candidateSKU = normalizeSKU(best.raw);
 
-        if (best.score >= 0.65 && isLikelySKU(candidateSKU)) {
-          items.push({
-            sku: candidateSKU,
-            qty: 1
+        const structure = matchSKUStructure(candidateSKU);
+
+        if (
+          isLikelySKU(candidateSKU) &&
+          (
+          structure?.matched ||
+            best.score >= 2
+          )
+        ) {
+        items.push({
+          sku: candidateSKU,
+          qty: 1
           });
         }
       }
