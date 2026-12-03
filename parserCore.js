@@ -96,9 +96,11 @@ if (useAnalyzerV2) {
     }
   }
 
-  // V2 is primary
-  if (addr && addr.addr1 && addr.city) {
-    row["Ship Name"] = addr.name || row["Ship Name"] || "";
+    // V2 is primary, but preserve V1's recipient name when available
+    if (addr && addr.addr1 && addr.city) {
+      const v1RecipientName = row["Ship Name"];
+    row["Ship Name"] = v1RecipientName || addr.name || "";
+      
     row["Ship Addr1"] = addr.addr1;
     row["Ship Addr2"] = addr.addr2 || "";
     row["Ship City"] = addr.city;
