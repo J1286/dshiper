@@ -122,7 +122,7 @@ const GENERIC_CONFIG_V2 = {
 
   addressPatterns: {
     street: [
-      /^\d+\s+.+/i,
+      /^\d+(?:-\d+)?\s+.+/i,
       /^p\.?\s*o\.?\s*box\s+\d+/i,
       /^#\s*\d+\s+.+/i
     ],
