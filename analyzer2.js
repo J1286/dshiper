@@ -516,7 +516,7 @@ function detectAddressCandidatesV2(lines, shipToSection) {
           /^[A-Z][a-z]+(?:[-'][A-Z][a-z]+)?(?:\s+[A-Z][a-z]+(?:[-'][A-Z][a-z]+)?){1,3}$/.test(possibleName) ||
           /^[A-Z][A-Z'-]+(?:\s+[A-Z][A-Z'-]+){1,3}$/.test(possibleName)
         ) &&
-        !/\b(?:MOTORS?|AUTOMOTIVE|AUTO|LLC|INC|CORP|CORPORATION|COMPANY|CO\.|LTD)\b/i.test(possibleName) &&
+        !/\b(?:MOTORS?|AUTOMOTIVE|AUTO|LANDSCAPING|LANDSCAPE|LLC|INC|CORP|CORPORATION|COMPANY|CO\.|LTD)\b/i.test(possibleName) &&
         !/\d{5}/.test(possibleName) &&
         !/\b[A-Z]\d[A-Z]\s?\d[A-Z]\d\b/i.test(possibleName)
       ) { 
