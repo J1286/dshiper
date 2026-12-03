@@ -488,9 +488,8 @@ function detectAddressCandidatesV2(lines, shipToSection) {
 
     // Street address
     const streetMatch = line.match(
-      /(?:^|\s)(\d{1,6}\s+.+)$/i
+      /(?:^|\s)(\d{1,6}(?:-\d{1,6})?\s+.+)$/i
     );
-
     if (
       streetMatch &&
       !/\b\d{5}(?:-\d{4})?(?=\s*(?:united states(?: of america)?|usa|u\.s\.a\.)?$)/i.test(line) &&
