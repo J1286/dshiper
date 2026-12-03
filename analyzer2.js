@@ -512,10 +512,10 @@ function detectAddressCandidatesV2(lines, shipToSection) {
 
       if (
         possibleName &&
-        !/^(customer information|ship to|shipping address|address)$/i.test(possibleName) &&
+        /^[A-Z][a-z]+(?:[-'][A-Z][a-z]+)?(?:\s+[A-Z][a-z]+(?:[-'][A-Z][a-z]+)?){1,3}$/.test(possibleName) &&
         !/\d{5}/.test(possibleName) &&
         !/\b[A-Z]\d[A-Z]\s?\d[A-Z]\d\b/i.test(possibleName)
-      ) {
+      ) { {
         recipientIndex = j;
         break;
       }
