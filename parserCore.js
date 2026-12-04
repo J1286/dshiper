@@ -96,10 +96,31 @@ if (useAnalyzerV2) {
     }
   }
 
-    // V2 is primary, but preserve V1's recipient name when available
-    if (addr && addr.addr1 && addr.city) {
-      const v1RecipientName = row["Ship Name"];
-    row["Ship Name"] = v1RecipientName || addr.name || "";
+    // V2 is primary. Use V1's recipient name only when both
+    // analyzers agree on the shipping location.
+if (addr && addr.addr1 && addr.city) {
+  const v1RecipientName = row["Ship Name"];
+
+  const normalizeLocation = value =>
+    String(value || "")
+      .toUpperCase()
+      .replace(/[^A-Z0-9]/g, "");
+
+  const v1HasLocation =
+    row["Ship City"] &&
+    row["Ship State"] &&
+    row["Ship Zip"];
+
+  const v1LocationMatchesV2 =
+    v1HasLocation &&
+    normalizeLocation(row["Ship City"]) === normalizeLocation(addr.city) &&
+    normalizeLocation(row["Ship State"]) === normalizeLocation(addr.state) &&
+    normalizeLocation(row["Ship Zip"]) === normalizeLocation(addr.zip);
+
+  row["Ship Name"] =
+    v1LocationMatchesV2 && v1RecipientName
+      ? v1RecipientName
+      : addr.name || "";
       
     row["Ship Addr1"] = addr.addr1;
     row["Ship Addr2"] = addr.addr2 || "";
