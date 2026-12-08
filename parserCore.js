@@ -128,7 +128,9 @@ if (addr && addr.addr1 && addr.city) {
     if (
       v1Addr1 &&
       v1Addr2 &&
-      normalizeLocation(v1Addr2) === normalizeLocation(addr.addr1) &&
+      normalizeLocation(v1Addr2).includes(
+        normalizeLocation(addr.addr1)
+      ) &&
       normalizeLocation(v1Addr1) !== normalizeLocation(addr.addr1)
     ) {
       businessName = v1Addr1;
@@ -152,7 +154,10 @@ if (addr && addr.addr1 && addr.city) {
   }
 
     row["Ship Addr1"] = addr.addr1;
-    row["Ship Addr2"] = addr.addr2 || businessName;
+    row["Ship Addr2"] = [
+      businessName,
+      addr.addr2
+    ].filter(Boolean).join(", ");
 
     row["Ship City"] = addr.city;
     row["Ship State"] = addr.state || "";
