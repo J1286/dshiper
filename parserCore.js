@@ -99,7 +99,10 @@ if (useAnalyzerV2) {
     // V2 is primary. Use V1's recipient name only when both
     // analyzers agree on the shipping location.
 if (addr && addr.addr1 && addr.city) {
+  
   const v1RecipientName = row["Ship Name"];
+  const v1Addr1 = row["Ship Addr1"];
+  const v1Addr2 = row["Ship Addr2"];
 
   const normalizeLocation = value =>
     String(value || "")
@@ -117,13 +120,40 @@ if (addr && addr.addr1 && addr.city) {
     normalizeLocation(row["Ship State"]) === normalizeLocation(addr.state) &&
     normalizeLocation(row["Ship Zip"]) === normalizeLocation(addr.zip);
 
-  row["Ship Name"] =
-    v1LocationMatchesV2 && v1RecipientName
-      ? v1RecipientName
-      : addr.name || "";
-      
+  let businessName = "";
+
+  if (v1LocationMatchesV2) {
+    // V1 found a business name before the street address.
+    // Preserve it when V1's second address line matches V2's street.
+    if (
+      v1Addr1 &&
+      v1Addr2 &&
+      normalizeLocation(v1Addr2) === normalizeLocation(addr.addr1) &&
+      normalizeLocation(v1Addr1) !== normalizeLocation(addr.addr1)
+    ) {
+      businessName = v1Addr1;
+    }
+
+    row["Ship Name"] = v1RecipientName || addr.name || "";
+  } else {
+    // Different shipping locations: V2's recipient and address win.
+    // Preserve an uppercase V1 business name as additional address info.
+    const looksLikeBusinessName =
+      v1RecipientName &&
+      v1RecipientName === v1RecipientName.toUpperCase() &&
+      /[A-Z]/.test(v1RecipientName) &&
+      v1RecipientName.trim().split(/\s+/).length >= 2;
+
+    if (looksLikeBusinessName) {
+      businessName = v1RecipientName;
+    }
+
+    row["Ship Name"] = addr.name || "";
+  }
+
     row["Ship Addr1"] = addr.addr1;
-    row["Ship Addr2"] = addr.addr2 || "";
+    row["Ship Addr2"] = addr.addr2 || businessName;
+
     row["Ship City"] = addr.city;
     row["Ship State"] = addr.state || "";
     row["Ship Zip"] = addr.zip || "";
