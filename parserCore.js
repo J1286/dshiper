@@ -157,7 +157,14 @@ if (addr && addr.addr1 && addr.city) {
     row["Ship Addr2"] = [
       businessName,
       addr.addr2
-    ].filter(Boolean).join(", ");
+    ]
+      .filter(Boolean)
+      .filter((value, index, array) =>
+        array.findIndex(
+          item => normalizeLocation(item) === normalizeLocation(value)
+        ) === index
+      )
+      .join(", ");
 
     row["Ship City"] = addr.city;
     row["Ship State"] = addr.state || "";
