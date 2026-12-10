@@ -911,7 +911,7 @@ const country = candidates.find(c => c.type === "country");
   const recipientCandidate = street
   ? candidates
       .filter(
-        c => c.type === "recipient" && c.line < street.line
+        c => c.type === "recipient" && c.line <= street.line
       )
       .sort((a, b) => b.line - a.line)[0]
   : candidates.find(c => c.type === "recipient");
