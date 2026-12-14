@@ -492,6 +492,7 @@ function detectAddressCandidatesV2(lines, shipToSection) {
     );
     if (
       streetMatch &&
+      !/^(?:apt(?:artment)?|unit|suite|ste\.?|building|bldg\.?|floor)\b/i.test(line.trim()) &&
       !/\b\d{5}(?:-\d{4})?(?=\s*(?:united states(?: of america)?|usa|u\.s\.a\.)?$)/i.test(line) &&
       GENERIC_CONFIG_V2.addressPatterns.street.some(pattern =>
         pattern.test(streetMatch[1])
