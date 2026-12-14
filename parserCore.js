@@ -136,7 +136,14 @@ if (addr && addr.addr1 && addr.city) {
       businessName = v1Addr1;
     }
 
-    row["Ship Name"] = v1RecipientName || addr.name || "";
+    const v1NameLooksLikeStreet =
+      v1RecipientName &&
+      /^(?:\d{1,6}\s+|P\.?O\.?\s+BOX\b)/i.test(v1RecipientName);
+
+    row["Ship Name"] =
+      !v1NameLooksLikeStreet && v1RecipientName
+        ? v1RecipientName
+        : addr.name || "";
   } else {
     // Different shipping locations: V2's recipient and address win.
     // Preserve an uppercase V1 business name as additional address info.
