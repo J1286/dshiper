@@ -492,7 +492,7 @@ function detectAddressCandidatesV2(lines, shipToSection) {
     );
     if (
       streetMatch &&
-      !/^(?:apt(?:artment)?|unit|suite|ste\.?|building|bldg\.?|floor)\b/i.test(line.trim()) &&
+      !/^(?:apt\.?|apartment|unit|suite|ste\.?|building|bldg\.?|floor)\b/i.test(line.trim()) &&
       !/\b\d{5}(?:-\d{4})?(?=\s*(?:united states(?: of america)?|usa|u\.s\.a\.)?$)/i.test(line) &&
       GENERIC_CONFIG_V2.addressPatterns.street.some(pattern =>
         pattern.test(streetMatch[1])
@@ -548,9 +548,9 @@ function detectAddressCandidatesV2(lines, shipToSection) {
       });
     }
 
-    // Standalone apartment / unit identifier, e.g. G1, Apt 3B, Suite 205
+    // Apartment / unit information, including longer descriptions
     if (
-      /^(?:apt\.?|unit|suite|ste\.?)\s*#?\s*[A-Z0-9-]+$/i.test(line) ||
+      /^(?:apt\.?|apartment|unit|suite|ste\.?)\s*#?\s*.+$/i.test(line) ||
       /^[A-Z]\d[A-Z0-9-]*$/i.test(line)
     ) {
       candidates.push({
