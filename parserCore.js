@@ -163,8 +163,9 @@ if (addr && addr.addr1 && addr.city) {
     row["Ship Addr1"] = addr.addr1;
     row["Ship Addr2"] = [
       businessName,
-      addr.addr2
+      ...(addr.addr2 || "").split(",")
     ]
+      .map(value => value.trim())
       .filter(Boolean)
       .filter((value, index, array) =>
         array.findIndex(
