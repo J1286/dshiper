@@ -21,9 +21,25 @@ function analyzeOrder(text) {
       /\b(?:PURCHASE\s+ORDER|P\.?O\.?)\b\s*(?:#|NUMBER|NO\.?)?\s*:?\s*([A-Z0-9-]{4,})/i
     );
 
-    if (match) {
+    let po = match?.[1] || "";
+
+    if (
+      !po &&
+      /^(?:PURCHASE\s+ORDER|P\.?O\.?)\s*:?\s*$/i.test(line)
+    ) {
+      const nextLine = lines[index + 1] || "";
+      const nextMatch = nextLine.match(
+        /^#?\s*([A-Z0-9-]{4,})\s*$/i
+      );
+
+      if (nextMatch) {
+        po = nextMatch[1];
+      }
+    }
+
+    if (po) {
       poCandidates.push({
-        value: match[1].toUpperCase(),
+        value: po.toUpperCase(),
         line: index,
         raw: line,
         score: 1
@@ -35,10 +51,17 @@ function analyzeOrder(text) {
     new Map(poCandidates.map((p) => [p.value, p])).values()
   );
 
+  const poValues = new Set(
+    uniquePO.map((p) => normalizeSKU(p.value))
+  );
+
   itemSection.lines.forEach((line, index) => {
     const best = findBestSKUInText(line);
 
     if (!best) return;
+
+    // Never accept a detected purchase order as an SKU.
+    if (poValues.has(normalizeSKU(best.sku))) return;
 
     const prevLine = itemSection.lines[index - 1] || "";
     const nextLine = itemSection.lines[index + 1] || "";
@@ -87,7 +110,7 @@ function detectItemSection(lines) {
 
   for (let i = 0; i < lines.length; i++) {
     if (
-      /^(part number|part description|item vendor sku|item sku|sku|product|model)/i.test(
+      /^(part number|part description|item vendor sku|item sku|sku|product|model|quantity\s+item\s+mpn)/i.test(
         lines[i]
       )
     ) {
@@ -168,6 +191,43 @@ function detectItemsFromSection(itemSection) {
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
+
+    const pricedSkuMatch = line.match(
+      /^([A-Z0-9][A-Z0-9._-]{5,})\s+\$?([\d,]+\.\d{2})\s+\$?([\d,]+\.\d{2})$/i
+    );
+
+    if (pricedSkuMatch) {
+      const sku = normalizeSKU(pricedSkuMatch[1]);
+
+      if (isLikelySKU(sku)) {
+        let qty = 1;
+
+        for (
+          let j = i - 1;
+          j >= Math.max(0, i - 4);
+          j--
+        ) {
+          const qtyMatch = lines[j].match(/^(\d+)\s+\S/);
+
+          if (qtyMatch) {
+            qty = Number(qtyMatch[1]);
+            break;
+          }
+        }
+
+        items.push({
+          itemId: sku,
+          vendorSku: "",
+          qty,
+          upc: "",
+          price: Number(pricedSkuMatch[2].replace(/,/g, "")),
+          description: ""
+        });
+
+        currentSKUs = [];
+        continue;
+      }
+    }
 
     const cleanedLine = normalizeSKU(line);
 
