@@ -3,7 +3,10 @@ function parseGeneric(order) {
   const analysis = analyzeOrder(order);
   let items;
   const analyzedItems = analysis.itemCandidates || [];
-  const genericItems = extractItemsGeneric(order);
+  const genericItems = extractItemsGeneric(
+    order,
+    analysis.poCandidates || []
+  );
 
   if (analyzedItems.length >= genericItems.length) {
     items = analyzedItems;
@@ -196,7 +199,10 @@ function getPriceSource(row, index) {
   return row._priceSources?.[index] || "priceTable";
 }
 
-function extractItemsGeneric(text) {
+function extractItemsGeneric(text, poCandidates = []) {
+  const poValues = new Set(
+    poCandidates.map((p) => normalizeSKU(p.value))
+  );
   text = normalizeBrokenLines(text);
 
   const lines = text
@@ -261,6 +267,15 @@ function extractItemsGeneric(text) {
   for (let i = 0; i < lines.length; i++) {
     let line = lines[i];
 
+    // Skip standalone purchase-order numbers.
+    const normalizedLine = normalizeSKU(
+      line.replace(/^#\s*/, "")
+    );
+
+    if (poValues.has(normalizedLine)) {
+      continue;
+    }
+
     // skip noise
     if (/phone|email|invoice|tracking|account/i.test(line)) continue;
 
@@ -309,6 +324,7 @@ function extractItemsGeneric(text) {
           score: scoreSKUWithContext(m, lines[i - 1], lines[i + 1])
         }))
         .filter((m) => !isUPC(m.raw))
+        .filter((m) => !poValues.has(normalizeSKU(m.raw)))
         .filter((m) => !/^\d{3,4}-\d{4}$/.test(m.raw))
         .filter((m) => !/^\d{5}(-\d{4})?$/.test(m.raw));
 
